@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge">Blog & Posicionamento Orgânico</span>
+      <h1>Conteúdos para Escalar Seu Negócio no Digital</h1>
+      <p>Artigos práticos sobre desenvolvimento web, SEO, sistemas empresariais e estratégias de conversão.</p>
+    </div>
+
+    <form method="GET" action="/blog" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 34px;">
+      <input
+        type="text"
+        name="q"
+        value="<%= searchQuery %>"
+        placeholder="Buscar por palavra-chave, SEO, sistema..."
+        class="form-control"
+        style="max-width: 340px;"
+      />
+      <select name="categoria" class="form-control" style="max-width: 240px;">
+        <option value="">Todas as categorias</option>
+        <% categories.forEach(cat => { %>
+          <option value="<%= cat %>" <%= selectedCategory === cat ? 'selected' : '' %>><%= cat %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+      <% if (searchQuery || selectedCategory) { %>
+        <a href="/blog" class="btn btn-outline">Limpar</a>
+      <% } %>
+    </form>
+
+    <% if (posts.length === 0) { %>
+      <div class="card">
+        <h3>Nenhum artigo encontrado</h3>
+        <p>Tente outro termo de busca ou volte para ver todos os conteúdos publicados.</p>
+        <a href="/blog" class="btn btn-outline btn-sm">Ver todos os artigos</a>
+      </div>
+    <% } else { %>
+      <div class="grid-3">
+        <% posts.forEach(post => { %>
+          <article class="card">
+            <% if (post.coverImage) { %>
+              <img src="<%= post.coverImage %>" alt="<%= post.title %>" class="card-img" />
+            <% } %>
+            <span class="card-tag"><%= post.category %> • <%= post.readTime %> min</span>
+            <h3><a href="/blog/<%= post.slug %>"><%= post.title %></a></h3>
+            <p><%= post.excerpt %></p>
+            <div style="margin-bottom: 14px;">
+              <% (post.tags || []).slice(0, 3).forEach(tag => { %>
+                <span class="tag-pill">#<%= tag %></span>
+              <% }) %>
+            </div>
+            <a href="/blog/<%= post.slug %>" class="btn btn-primary btn-sm">Ler Artigo Completo</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

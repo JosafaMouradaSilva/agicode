@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge">Sobre a <%= settings.companyName %></span>
+      <h1><%= settings.aboutTitle %></h1>
+      <p><%= settings.aboutText %></p>
+    </div>
+
+    <div class="profile-panel">
+      <div>
+        <span class="card-tag">Quem desenvolve seu projeto</span>
+        <h2>Josafá Moura</h2>
+        <p>Sou desenvolvedor web, moro no estado do Rio de Janeiro e tenho 9 anos de experiência com desenvolvimento front-end e back-end. Sou formado em Engenharia da Computação pela Harvard e já trabalhei para construtoras no Rio de Janeiro e em São Paulo, além de empresas de médio e grande porte.</p>
+        <p>Meu trabalho abrange sites, sistemas, aplicativos, design e jogos web, sempre de acordo com as necessidades de cada projeto.</p>
+      </div>
+      <div>
+        <span class="card-tag">Tecnologias e especializações</span>
+        <div class="skill-list">
+          <% ['HTML5', 'CSS3', 'Bootstrap', 'JavaScript', 'PHP', 'MySQL', 'AJAX', 'PDO', 'jQuery', 'MVC', 'Slim Framework', 'Sass', 'Ionic', 'MongoDB', 'React', 'Node.js', 'Vercel', 'Git', 'Unity', 'Android'].forEach(skill => { %>
+            <span><%= skill %></span>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 48px;">
+      <div class="card">
+        <span class="card-tag">01 • Performance</span>
+        <h3>Código Limpo e Rápido</h3>
+        <p>Sites e sistemas leves que carregam rápido em redes móveis e desktops, melhorando a experiência do usuário e o ranqueamento no Google.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">02 • Estratégia</span>
+        <h3>Foco em Geração de Leads</h3>
+        <p>Cada seção, título e botão é pensado para conduzir o visitante com clareza até o pedido de orçamento ou conversa no WhatsApp.</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">03 • Escala</span>
+        <h3>Sistemas Sob Medida</h3>
+        <p>Desenvolvemos soluções flexíveis que acompanham o crescimento da sua empresa sem travar sua operação.</p>
+      </div>
+    </div>
+
+    <div class="card working-terms">
+      <span class="card-tag">Transparência</span>
+      <h2>Condições de trabalho</h2>
+      <p>Os projetos são realizados mediante contrato, com escopo, prazo e condições combinados na proposta. Recibo disponível mediante solicitação.</p>
+      <p>Aceitamos diversas formas de pagamento, exceto crédito. Permutas por produtos ou bens, como veículos, terrenos e imóveis, podem ser avaliadas caso a caso.</p>
+    </div>
+
+    <div class="cta-box">
+      <h2>Vamos Construir a Próxima Etapa Digital da Sua Empresa?</h2>
+      <p>Fale diretamente conosco e receba orientação técnica para o seu projeto.</p>
+      <a href="/contato" class="btn btn-primary">Entrar em Contato</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

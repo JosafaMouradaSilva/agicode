@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+
+<section class="section">
+  <div class="container" style="max-width: 440px;">
+    <div class="card">
+      <span class="card-tag">Acesso Restrito</span>
+      <h1 style="font-size: 1.6rem; margin-bottom: 8px;">Painel Administrativo</h1>
+      <p style="margin-bottom: 20px;">Entre para gerenciar blog, serviços, orçamentos e configurações da <%= settings.companyName %>.</p>
+
+      <% if (error) { %>
+        <div class="alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/admin/login">
+        <div class="form-group">
+          <label for="username">Usuário</label>
+          <input type="text" id="username" name="username" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Senha</label>
+          <input type="password" id="password" name="password" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar no Painel</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

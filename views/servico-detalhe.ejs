@@ -1,0 +1,60 @@
+<%- include('partials/header') %>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: start;">
+      <div class="article-body">
+        <span class="badge">Serviço Especializado</span>
+        <h1 style="font-size: 2rem; margin-bottom: 14px;"><%= service.title %></h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 20px;"><%= service.shortDescription %></p>
+
+        <%- include('partials/gallery', { title: service.title, coverImage: service.coverImage, galleryImages: service.galleryImages }) %>
+
+        <div><%- service.fullDescription %></div>
+
+        <% if (service.deliverables && service.deliverables.length > 0) { %>
+          <h2 style="margin-top: 24px;">O que está incluso:</h2>
+          <ul class="deliverables-list">
+            <% service.deliverables.forEach(item => { %>
+              <li><%= item %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+
+      <div class="card" style="position: sticky; top: 96px;">
+        <span class="card-tag">Investimento</span>
+        <h3><%= service.priceTag %></h3>
+        <p>O investimento inicial é uma referência. Escopo, prazo, custos de terceiros e condições de pagamento são definidos na proposta.</p>
+        <a href="/contato?servico=<%= encodeURIComponent(service.title) %>" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;">
+          Solicitar Orçamento Deste Serviço
+        </a>
+        <% if (settings.whatsappNumber) { %>
+          <a
+            href="https://wa.me/<%= settings.whatsappNumber %>?text=<%= encodeURIComponent('Olá! Tenho interesse no serviço: ' + service.title) %>"
+            target="_blank"
+            class="btn btn-outline"
+            style="width: 100%;"
+          >
+            Falar no WhatsApp Agora
+          </a>
+        <% } %>
+
+        <% if (otherServices && otherServices.length > 0) { %>
+          <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
+            <h4 style="margin-bottom: 12px;">Outros Serviços</h4>
+            <ul style="list-style: none;">
+              <% otherServices.forEach(other => { %>
+                <li style="margin-bottom: 8px;">
+                  <a href="/servicos/<%= other.slug %>" style="color: var(--cyan); font-size: 0.9rem;">→ <%= other.title %></a>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

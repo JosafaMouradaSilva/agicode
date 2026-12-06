@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge">Catálogo de Serviços</span>
+      <h1>Soluções em Desenvolvimento Web e Sistemas</h1>
+      <p>Conheça as soluções e encontre um ponto de partida para sua proposta personalizada.</p>
+      <p class="pricing-note">Valores iniciais de referência. Escopo, prazo e custos de terceiros são detalhados na proposta.</p>
+    </div>
+
+    <div class="grid-3">
+      <% services.forEach(service => { %>
+        <article class="card">
+          <% if (service.coverImage) { %>
+            <img src="<%= service.coverImage %>" alt="<%= service.title %>" class="card-img" />
+          <% } %>
+          <span class="card-tag">Serviço</span>
+          <h3><%= service.title %></h3>
+          <p><%= service.shortDescription %></p>
+          <div class="card-price"><%= service.priceTag %></div>
+          <div class="card-actions">
+            <a href="/servicos/<%= service.slug %>" class="btn btn-outline btn-sm">Saiba Mais</a>
+            <a href="/contato?servico=<%= encodeURIComponent(service.title) %>" class="btn btn-primary btn-sm">Pedir Orçamento</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

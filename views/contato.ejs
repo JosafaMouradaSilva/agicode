@@ -1,0 +1,103 @@
+<%- include('partials/header') %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge">Briefing & Orçamento</span>
+      <h1>Solicite Sua Proposta Personalizada</h1>
+      <p>Conte sua ideia e receba uma proposta conforme as necessidades do seu projeto. Se preferir, fale diretamente pelo WhatsApp.</p>
+    </div>
+
+    <% if (success) { %>
+      <div class="alert-success">
+        <strong>✅ Solicitação enviada com sucesso!</strong> Recebemos o briefing do seu projeto e entraremos em contato em breve.
+      </div>
+    <% } %>
+
+    <div class="grid-2" style="align-items: start;">
+      <form method="POST" action="/contato" class="card">
+        <div class="form-group">
+          <label for="name">Seu Nome *</label>
+          <input type="text" id="name" name="name" class="form-control" required placeholder="Ex: João Silva" />
+        </div>
+
+        <div class="grid-2" style="gap: 14px;">
+          <div class="form-group">
+            <label for="email">Seu E-mail *</label>
+            <input type="email" id="email" name="email" class="form-control" required placeholder="joao@empresa.com.br" />
+          </div>
+          <div class="form-group">
+            <label for="whatsapp">WhatsApp / Telefone *</label>
+            <input type="text" id="whatsapp" name="whatsapp" class="form-control" required placeholder="(21) 99999-9999" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="company">Empresa / Projeto (Opcional)</label>
+          <input type="text" id="company" name="company" class="form-control" placeholder="Nome da sua empresa" />
+        </div>
+
+        <div class="grid-2" style="gap: 14px;">
+          <div class="form-group">
+            <label for="serviceInterest">Tipo de Serviço *</label>
+            <select id="serviceInterest" name="serviceInterest" class="form-control" required>
+              <option value="">Selecione...</option>
+              <% services.forEach(s => { %>
+                <option value="<%= s.title %>" <%= selectedService === s.title ? 'selected' : '' %>><%= s.title %></option>
+              <% }) %>
+              <option value="Sistema Web / ERP Sob Medida" <%= selectedService === 'Sistema Web / ERP Sob Medida' ? 'selected' : '' %>>Sistema Web / ERP Sob Medida</option>
+              <option value="Manutenção / Evolução de Site" <%= selectedService === 'Manutenção / Evolução de Site' ? 'selected' : '' %>>Manutenção / Evolução de Site</option>
+              <option value="Outro Projeto Digital" <%= selectedService === 'Outro Projeto Digital' ? 'selected' : '' %>>Outro Projeto Digital</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="budgetRange">Faixa de Investimento Estimada</label>
+            <select id="budgetRange" name="budgetRange" class="form-control">
+              <option value="A definir">A definir</option>
+              <option value="Até R$ 1.500">Até R$ 1.500</option>
+              <option value="R$ 1.500 a R$ 3.500">R$ 1.500 a R$ 3.500</option>
+              <option value="R$ 3.500 a R$ 8.000">R$ 3.500 a R$ 8.000</option>
+              <option value="Acima de R$ 8.000">Acima de R$ 8.000</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Descreva o que você precisa *</label>
+          <textarea id="message" name="message" class="form-control" required placeholder="Explique seu objetivo, prazo desejado e funcionalidades importantes..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enviar Solicitação de Orçamento</button>
+        <p class="form-note">Usaremos seus dados para entrar em contato sobre sua solicitação.</p>
+      </form>
+
+      <div class="card">
+        <span class="card-tag">Canais Diretos</span>
+        <h3>Fale com a <%= settings.companyName %></h3>
+        <p>Prefere um contato rápido? Utilize os canais oficiais configurados no painel:</p>
+
+        <ul class="deliverables-list">
+          <li><strong>E-mail:</strong> <%= settings.email %></li>
+          <li><strong>Telefone:</strong> <%= settings.phone %></li>
+          <li><strong>Localização:</strong> <%= settings.address %></li>
+        </ul>
+
+        <p>Projetos mediante contrato. Pagamentos, exceto crédito, e possibilidade de permuta são avaliados na proposta.</p>
+
+        <% if (settings.whatsappNumber) { %>
+          <a
+            href="https://wa.me/<%= settings.whatsappNumber %>?text=<%= encodeURIComponent('Olá! Gostaria de falar sobre um projeto com a ' + settings.companyName + '.') %>"
+            target="_blank"
+            class="btn btn-primary"
+            style="width: 100%;"
+          >
+            💬 Chamar no WhatsApp Comercial
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

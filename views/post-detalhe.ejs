@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.metaDescription || post.excerpt,
+  datePublished: post.createdAt.toISOString(),
+  dateModified: post.updatedAt.toISOString(),
+  author: { '@type': 'Organization', name: [settings.companyName, settings.tagline].filter(Boolean).join(' ') }
+}).replace(/</g, '\\u003c') %>
+</script>
+
+<section class="section">
+  <div class="container" style="max-width: 900px;">
+    <a href="/blog" style="color: var(--cyan); font-size: 0.9rem; display: inline-block; margin-bottom: 18px;">← Voltar para o Blog</a>
+
+    <article class="article-body">
+      <span class="card-tag"><%= post.category %> • <%= post.readTime %> min de leitura • <%= post.views %> visualizações</span>
+      <h1 style="font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin-bottom: 14px;"><%= post.title %></h1>
+      <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 22px;"><%= post.excerpt %></p>
+
+      <%- include('partials/gallery', { title: post.title, coverImage: post.coverImage, galleryImages: post.galleryImages }) %>
+
+      <div><%- post.content %></div>
+
+      <% if (post.tags && post.tags.length > 0) { %>
+        <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border);">
+          <% post.tags.forEach(tag => { %>
+            <span class="tag-pill">#<%= tag %></span>
+          <% }) %>
+        </div>
+      <% } %>
+    </article>
+
+    <div class="cta-box" style="margin-top: 36px;">
+      <h3>Precisa Aplicar Isso no Seu Negócio?</h3>
+      <p>A <%= settings.companyName %> desenvolve sites, sistemas e estratégias digitais sob medida para gerar resultados reais.</p>
+      <a href="/contato" class="btn btn-primary">Solicitar Orçamento Agora</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

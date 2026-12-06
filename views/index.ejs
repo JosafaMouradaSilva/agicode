@@ -1,0 +1,148 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <canvas class="hero-code-rain" aria-hidden="true"></canvas>
+  <div class="container hero-grid">
+    <div>
+      <span class="badge">Desenvolvimento web • Rio de Janeiro e todo o Brasil</span>
+      <h1><%= settings.heroTitle %></h1>
+      <p><%= settings.heroSubtitle %></p>
+
+      <div class="hero-actions">
+        <a href="/contato" class="btn btn-primary">Solicitar uma proposta</a>
+        <a href="/servicos" class="btn btn-outline">Explorar serviços</a>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <strong>9 anos</strong>
+          <span>de experiência em desenvolvimento</span>
+        </div>
+        <div class="metric-item">
+          <strong>Sob Medida</strong>
+          <span>Projetos alinhados ao seu negócio</span>
+        </div>
+        <div class="metric-item">
+          <strong>Contrato</strong>
+          <span>Escopo e condições definidos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <span class="card-tag">Seu projeto, com propósito</span>
+      <h2>Da sua ideia a uma solução digital</h2>
+      <p>Sites, lojas e sistemas planejados para as necessidades reais da sua empresa.</p>
+      <ul class="deliverables-list">
+        <li>Atendimento direto e proposta personalizada</li>
+        <li>Design responsivo para celular e computador</li>
+        <li>Estrutura pensada para busca e conversão</li>
+        <li>Painel para gerenciar serviços e blog</li>
+      </ul>
+      <a href="/contato" class="btn btn-primary" style="width: 100%;">Conte sobre seu projeto</a>
+    </div>
+  </div>
+</section>
+<script src="/js/code-rain.js" defer></script>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="card-tag">Soluções Digitais</span>
+      <h2>Uma solução para cada etapa do seu negócio</h2>
+      <p>Da presença online à gestão de processos, escolha um ponto de partida para sua ideia.</p>
+    </div>
+
+    <div class="grid-3">
+      <% services.forEach(service => { %>
+        <article class="card">
+          <span class="card-tag">Solução Especializada</span>
+          <h3><%= service.title %></h3>
+          <p><%= service.shortDescription %></p>
+          <div class="card-price"><%= service.priceTag %></div>
+          <div class="card-actions">
+            <a href="/servicos/<%= service.slug %>" class="btn btn-outline btn-sm">Ver Detalhes</a>
+            <a href="/contato?servico=<%= encodeURIComponent(service.title) %>" class="btn btn-primary btn-sm">Pedir proposta</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+    <p class="pricing-note">Valores iniciais de referência. Escopo, prazo e custos de terceiros são detalhados na proposta.</p>
+    <a href="/servicos" class="btn btn-outline">Ver todos os serviços</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: center;">
+      <div>
+        <span class="card-tag">Quem Somos</span>
+        <h2 style="font-size: 2rem; margin-bottom: 14px;"><%= settings.aboutTitle %></h2>
+        <p style="color: var(--text-muted); margin-bottom: 22px;"><%= settings.aboutText %></p>
+        <a href="/sobre" class="btn btn-outline">Saiba Mais Sobre a Empresa</a>
+      </div>
+
+      <div class="card">
+        <span class="card-tag">Atendimento direto</span>
+        <h3>Conheça quem está por trás da AGICODE</h3>
+        <p>Josafá Moura atua no desenvolvimento front-end e back-end, criando soluções alinhadas aos objetivos de cada cliente.</p>
+        <a href="/sobre" class="btn btn-outline">Conhecer o desenvolvedor</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="card-tag">Como funciona</span>
+      <h2>Clareza do início à entrega</h2>
+      <p>Um processo simples para transformar sua necessidade em um projeto bem definido.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card process-card"><span class="process-number">01</span><h3>Conte sua ideia</h3><p>Compartilhe seus objetivos, necessidades e prazo desejado.</p></div>
+      <div class="card process-card"><span class="process-number">02</span><h3>Receba uma proposta</h3><p>Após a análise, você recebe escopo, investimento e prazo para avaliação.</p></div>
+      <div class="card process-card"><span class="process-number">03</span><h3>Desenvolvimento e entrega</h3><p>O projeto é desenvolvido conforme as condições combinadas em contrato.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="card-tag">Blog & Conteúdo</span>
+      <h2>Últimos Artigos Publicados</h2>
+      <p>Informações práticas para ajudar você a tomar decisões sobre sua presença digital.</p>
+    </div>
+
+    <div class="grid-3">
+      <% posts.forEach(post => { %>
+        <article class="card">
+          <% if (post.coverImage) { %>
+            <img src="<%= post.coverImage %>" alt="<%= post.title %>" class="card-img" />
+          <% } %>
+          <span class="card-tag"><%= post.category %> • <%= post.readTime %> min de leitura</span>
+          <h3><a href="/blog/<%= post.slug %>"><%= post.title %></a></h3>
+          <p><%= post.excerpt %></p>
+          <a href="/blog/<%= post.slug %>" class="btn btn-outline btn-sm">Ler Artigo</a>
+        </article>
+      <% }) %>
+    </div>
+
+    <div style="margin-top: 32px; text-align: center;">
+      <a href="/blog" class="btn btn-outline">Ver Todos os Artigos do Blog</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-box">
+      <h2>Pronto para Tirar Seu Projeto do Papel e Vender Mais na Internet?</h2>
+      <p>Conte o que você precisa e receba uma proposta clara, objetiva e alinhada aos objetivos do seu negócio.</p>
+      <a href="/contato" class="btn btn-primary">Solicitar Orçamento Gratuito</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

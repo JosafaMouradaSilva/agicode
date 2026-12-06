@@ -1,0 +1,27 @@
+<% const gallery = [coverImage, ...(galleryImages || [])].filter(Boolean); %>
+<% if (gallery.length) { %>
+  <div class="image-gallery" data-gallery aria-label="Galeria de imagens: <%= title %>">
+    <div class="gallery-slides">
+      <% gallery.forEach((image, index) => { %>
+        <figure data-gallery-slide>
+          <img src="<%= image %>" alt="<%= title %> — imagem <%= index + 1 %>" <%= index ? 'loading=lazy' : '' %> />
+        </figure>
+      <% }) %>
+    </div>
+    <% if (gallery.length > 1) { %>
+      <div class="gallery-controls" data-gallery-controls hidden>
+        <button type="button" class="btn btn-outline btn-sm" data-gallery-prev aria-label="Imagem anterior">← Anterior</button>
+        <span data-gallery-counter aria-live="polite"></span>
+        <button type="button" class="btn btn-outline btn-sm" data-gallery-next aria-label="Próxima imagem">Próxima →</button>
+      </div>
+      <div class="gallery-thumbnails" data-gallery-thumbnails hidden>
+        <% gallery.forEach((image, index) => { %>
+          <button type="button" data-gallery-thumb aria-label="Mostrar imagem <%= index + 1 %>" aria-pressed="false">
+            <img src="<%= image %>" alt="" loading="lazy" />
+          </button>
+        <% }) %>
+      </div>
+      <script src="/js/gallery.js" defer></script>
+    <% } %>
+  </div>
+<% } %>

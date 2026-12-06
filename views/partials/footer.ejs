@@ -1,0 +1,74 @@
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 14px;">
+            <img src="<%= settings.logoPath %>" alt="Logo <%= settings.companyName %>" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+            <div class="brand-text" style="display: none;">
+              <span class="brand-name"><%= settings.companyName %></span>
+              <span class="brand-tag"><%= settings.tagline %></span>
+            </div>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Desenvolvimento web, sistemas sob medida, sites de alta conversão e estratégias de SEO para posicionar sua marca no Google.
+          </p>
+        </div>
+
+        <div>
+          <h4>Navegação</h4>
+          <ul>
+            <li><a href="/">Início</a></li>
+            <li><a href="/servicos">Serviços</a></li>
+            <li><a href="/sobre">Sobre a AGICODE</a></li>
+            <li><a href="/blog">Blog & SEO</a></li>
+            <li><a href="/contato">Solicitar Orçamento</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Atendimento</h4>
+          <ul>
+            <li>📧 <%= settings.email %></li>
+            <li>📱 <%= settings.phone %></li>
+            <li>📍 <%= settings.address %></li>
+            <li><a href="/admin">🔐 Área Administrativa</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>SEO & Redes</h4>
+          <ul>
+            <li><a href="/sitemap.xml" target="_blank">Sitemap XML</a></li>
+            <li><a href="/robots.txt" target="_blank">Robots.txt</a></li>
+            <% if (settings.instagramUrl && settings.instagramUrl !== '#') { %>
+              <li><a href="<%= settings.instagramUrl %>" target="_blank">Instagram</a></li>
+            <% } %>
+            <% if (settings.linkedinUrl && settings.linkedinUrl !== '#') { %>
+              <li><a href="<%= settings.linkedinUrl %>" target="_blank">LinkedIn</a></li>
+            <% } %>
+            <% if (settings.githubUrl && settings.githubUrl !== '#') { %>
+              <li><a href="<%= settings.githubUrl %>" target="_blank">GitHub</a></li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <%= new Date().getFullYear() %> <%= settings.companyName %> <%= settings.tagline %>. Todos os direitos reservados.</span>
+        <span>Desenvolvido com foco em performance e conversão.</span>
+      </div>
+    </div>
+  </footer>
+
+  <% if (settings.whatsappNumber) { %>
+    <a
+      href="https://wa.me/<%= settings.whatsappNumber %>?text=<%= encodeURIComponent('Olá! Vim pelo site da ' + settings.companyName + ' e gostaria de solicitar um orçamento.') %>"
+      target="_blank"
+      class="whatsapp-float"
+      aria-label="Falar no WhatsApp"
+    >
+      💬 WhatsApp
+    </a>
+  <% } %>
+</body>
+</html>

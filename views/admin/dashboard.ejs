@@ -1,0 +1,433 @@
+<%- include('../partials/header') %>
+
+<section class="section">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px;">
+      <div>
+        <span class="badge">CMS & Gestão Comercial</span>
+        <h1 style="font-size: 2rem;">Painel Administrativo — <%= settings.companyName %></h1>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <a href="/sitemap.xml" target="_blank" class="btn btn-outline btn-sm">Ver Sitemap XML</a>
+        <a href="/admin/logout" class="btn btn-danger btn-sm">Sair</a>
+      </div>
+    </div>
+
+    <% if (msg) { %>
+      <div class="alert-success">✅ <%= msg %></div>
+    <% } %>
+
+    <div class="grid-3" style="margin-bottom: 28px;">
+      <div class="card">
+        <span class="card-tag">Leads / Orçamentos</span>
+        <h3 style="font-size: 2rem;"><%= leads.length %></h3>
+        <p style="margin: 0;">Solicitações recebidas pelo site</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">Serviços Ativos</span>
+        <h3 style="font-size: 2rem;"><%= services.length %></h3>
+        <p style="margin: 0;">Páginas de serviços indexáveis</p>
+      </div>
+      <div class="card">
+        <span class="card-tag">Artigos no Blog</span>
+        <h3 style="font-size: 2rem;"><%= posts.length %></h3>
+        <p style="margin: 0;">Conteúdos para ranqueamento orgânico</p>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="tab-btn <%= tab === 'leads' ? 'active' : '' %>" onclick="showTab('leads', this)">Orçamentos (<%= leads.length %>)</button>
+      <button class="tab-btn <%= tab === 'blog' ? 'active' : '' %>" onclick="showTab('blog', this)">Publicar / Editar Blog</button>
+      <button class="tab-btn <%= tab === 'services' ? 'active' : '' %>" onclick="showTab('services', this)">Gerenciar Serviços</button>
+      <button class="tab-btn <%= tab === 'settings' ? 'active' : '' %>" onclick="showTab('settings', this)">Logo, Contato & Textos</button>
+    </div>
+
+    <!-- ABA 1: LEADS -->
+    <div id="tab-leads" class="tab-panel" style="display: <%= tab === 'leads' ? 'block' : 'none' %>;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cliente</th>
+              <th>Contato</th>
+              <th>Serviço / Orçamento</th>
+              <th>Mensagem</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (leads.length === 0) { %>
+              <tr><td colspan="7" style="text-align: center; padding: 28px;">Nenhum orçamento recebido ainda.</td></tr>
+            <% } %>
+            <% leads.forEach(lead => { %>
+              <tr>
+                <td><%= new Date(lead.createdAt).toLocaleDateString('pt-BR') %></td>
+                <td>
+                  <strong><%= lead.name %></strong><br />
+                  <small style="color: var(--text-muted);"><%= lead.company || '-' %></small>
+                </td>
+                <td>
+                  <%= lead.email %><br />
+                  <small style="color: var(--cyan);"><%= lead.whatsapp %></small>
+                </td>
+                <td>
+                  <strong><%= lead.serviceInterest %></strong><br />
+                  <small style="color: var(--text-muted);"><%= lead.budgetRange %></small>
+                </td>
+                <td style="max-width: 260px;"><%= lead.message %></td>
+                <td>
+                  <form method="POST" action="/admin/leads/<%= lead._id %>/status">
+                    <select name="status" class="form-control" style="padding: 6px 8px; font-size: 0.82rem;" onchange="this.form.submit()">
+                      <option value="Novo" <%= lead.status === 'Novo' ? 'selected' : '' %>>Novo</option>
+                      <option value="Em Negociação" <%= lead.status === 'Em Negociação' ? 'selected' : '' %>>Em Negociação</option>
+                      <option value="Fechado" <%= lead.status === 'Fechado' ? 'selected' : '' %>>Fechado</option>
+                      <option value="Arquivado" <%= lead.status === 'Arquivado' ? 'selected' : '' %>>Arquivado</option>
+                    </select>
+                  </form>
+                </td>
+                <td>
+                  <form method="POST" action="/admin/leads/delete/<%= lead._id %>" onsubmit="return confirm('Excluir este lead?')">
+                    <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ABA 2: BLOG -->
+    <div id="tab-blog" class="tab-panel" style="display: <%= tab === 'blog' ? 'block' : 'none' %>;">
+      <div class="grid-2" style="align-items: start;">
+        <form method="POST" action="/admin/posts" enctype="multipart/form-data" class="card" id="postForm">
+          <h3 style="margin-bottom: 16px;">Novo / Editar Artigo do Blog</h3>
+          <input type="hidden" name="id" id="post_id" />
+
+          <div class="form-group">
+            <label>Título do Artigo (SEO H1) *</label>
+            <input type="text" name="title" id="post_title" class="form-control" required placeholder="Ex: Como criar um site que vende no Google" />
+          </div>
+
+          <div class="grid-2" style="gap: 12px;">
+            <div class="form-group">
+              <label>Categoria</label>
+              <input type="text" name="category" id="post_category" class="form-control" value="Desenvolvimento Web" />
+            </div>
+            <div class="form-group">
+              <label for="post_coverImage">Imagem principal</label>
+              <input type="file" id="post_coverImage" name="coverImage" accept="image/*" class="form-control" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="post_galleryImages">Outras imagens do artigo</label>
+            <input type="file" id="post_galleryImages" name="galleryImages" accept="image/*" multiple class="form-control" />
+            <small>Selecione uma ou mais fotos para acrescentar à galeria.</small>
+          </div>
+          <fieldset id="post_existingImages" class="existing-images" hidden></fieldset>
+
+          <div class="form-group">
+            <label>Resumo (Meta Description / Chamada) *</label>
+            <textarea name="excerpt" id="post_excerpt" class="form-control" style="min-height: 75px;" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Conteúdo do Artigo (aceita HTML como &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;strong&gt;) *</label>
+            <textarea name="content" id="post_content" class="form-control" style="min-height: 180px;" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Tags (separadas por vírgula)</label>
+            <input type="text" name="tags" id="post_tags" class="form-control" placeholder="SEO, Sites, Node.js, Marketing" />
+          </div>
+
+          <div class="grid-2" style="gap: 12px;">
+            <div class="form-group">
+              <label>Título SEO</label>
+              <input type="text" name="metaTitle" id="post_metaTitle" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Descrição SEO</label>
+              <textarea name="metaDescription" id="post_metaDescription" class="form-control" style="min-height: 75px;"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><input type="checkbox" name="published" id="post_published" checked /> Publicado (visível no site e sitemap)</label>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary">Salvar e Publicar</button>
+            <button type="button" class="btn btn-outline" onclick="resetPostForm()">Limpar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Artigos Publicados (<%= posts.length %>)</h3>
+          <% posts.forEach(p => { %>
+            <div style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.07);">
+              <span class="card-tag"><%= p.category %> • <%= p.views %> views</span>
+              <h4 style="margin-bottom: 6px;"><a href="/blog/<%= p.slug %>" target="_blank"><%= p.title %></a></h4>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button type="button" class="btn btn-outline btn-sm" data-post="<%= JSON.stringify(p) %>" onclick="editPostFromData(this)">Editar</button>
+                <form method="POST" action="/admin/posts/delete/<%= p._id %>" onsubmit="return confirm('Remover este artigo?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 3: SERVIÇOS -->
+    <div id="tab-services" class="tab-panel" style="display: <%= tab === 'services' ? 'block' : 'none' %>;">
+      <div class="grid-2" style="align-items: start;">
+        <form method="POST" action="/admin/services" enctype="multipart/form-data" class="card" id="serviceForm">
+          <h3 style="margin-bottom: 16px;">Novo / Editar Serviço</h3>
+          <input type="hidden" name="id" id="service_id" />
+
+          <div class="form-group">
+            <label>Nome do Serviço *</label>
+            <input type="text" name="title" id="service_title" class="form-control" required />
+          </div>
+
+          <div class="grid-2" style="gap: 12px;">
+            <div class="form-group">
+              <label>Faixa de Preço / Chamada</label>
+              <input type="text" name="priceTag" id="service_priceTag" class="form-control" value="Sob Consulta" />
+            </div>
+            <div class="form-group">
+              <label>Ordem de Exibição</label>
+              <input type="number" name="order" id="service_order" class="form-control" value="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="service_coverImage">Imagem principal</label>
+            <input type="file" id="service_coverImage" name="coverImage" accept="image/*" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label for="service_galleryImages">Outras imagens do serviço</label>
+            <input type="file" id="service_galleryImages" name="galleryImages" accept="image/*" multiple class="form-control" />
+            <small>Selecione uma ou mais fotos para acrescentar à galeria.</small>
+          </div>
+          <fieldset id="service_existingImages" class="existing-images" hidden></fieldset>
+
+          <div class="form-group">
+            <label>Descrição Curta *</label>
+            <textarea name="shortDescription" id="service_shortDescription" class="form-control" style="min-height: 75px;" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Descrição Completa (HTML permitido) *</label>
+            <textarea name="fullDescription" id="service_fullDescription" class="form-control" style="min-height: 140px;" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Entregáveis (1 por linha)</label>
+            <textarea name="deliverables" id="service_deliverables" class="form-control" style="min-height: 100px;" placeholder="Design responsivo&#10;Otimização SEO&#10;Integração WhatsApp"></textarea>
+          </div>
+
+          <div class="grid-2" style="gap: 12px;">
+            <div class="form-group">
+              <label>Título SEO</label>
+              <input type="text" name="metaTitle" id="service_metaTitle" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Descrição SEO</label>
+              <textarea name="metaDescription" id="service_metaDescription" class="form-control" style="min-height: 75px;"></textarea>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary">Salvar Serviço</button>
+            <button type="button" class="btn btn-outline" onclick="resetServiceForm()">Limpar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Serviços Cadastrados (<%= services.length %>)</h3>
+          <% services.forEach(s => { %>
+            <div style="padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.07);">
+              <span class="card-tag"><%= s.priceTag %></span>
+              <h4 style="margin-bottom: 6px;"><a href="/servicos/<%= s.slug %>" target="_blank"><%= s.title %></a></h4>
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button type="button" class="btn btn-outline btn-sm" data-service="<%= JSON.stringify(s) %>" onclick="editServiceFromData(this)">Editar</button>
+                <form method="POST" action="/admin/services/delete/<%= s._id %>" onsubmit="return confirm('Remover este serviço?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 4: CONFIGURAÇÕES GERAIS -->
+    <div id="tab-settings" class="tab-panel" style="display: <%= tab === 'settings' ? 'block' : 'none' %>;">
+      <form method="POST" action="/admin/settings" enctype="multipart/form-data" class="card">
+        <h3 style="margin-bottom: 18px;">Identidade Visual, Contato e Textos Principais</h3>
+
+        <div class="grid-2" style="gap: 16px; align-items: center;">
+          <div class="form-group">
+            <label>Enviar Nova Logo (PNG/JPG/SVG)</label>
+            <input type="file" name="logoFile" accept="image/*" class="form-control" />
+          </div>
+          <div>
+            <small style="color: var(--text-muted);">Logo atual: <%= settings.logoPath %></small>
+            <img src="<%= settings.logoPath %>" alt="Logo Atual" style="height: 54px; margin-top: 6px;" onerror="this.style.display='none'" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="gap: 16px;">
+          <div class="form-group">
+            <label>E-mail de Contato</label>
+            <input type="email" name="email" class="form-control" value="<%= settings.email %>" required />
+          </div>
+          <div class="form-group">
+            <label>Telefone Exibido</label>
+            <input type="text" name="phone" class="form-control" value="<%= settings.phone %>" required />
+          </div>
+          <div class="form-group">
+            <label>WhatsApp (DDI+DDD+Número, só dígitos)</label>
+            <input type="text" name="whatsappNumber" class="form-control" value="<%= settings.whatsappNumber %>" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Endereço / Área de Atendimento</label>
+          <input type="text" name="address" class="form-control" value="<%= settings.address %>" />
+        </div>
+
+        <div class="form-group">
+          <label>Título Principal da Home (Hero H1)</label>
+          <input type="text" name="heroTitle" class="form-control" value="<%= settings.heroTitle %>" required />
+        </div>
+
+        <div class="form-group">
+          <label>Subtítulo da Home (Hero)</label>
+          <textarea name="heroSubtitle" class="form-control" style="min-height: 80px;" required><%= settings.heroSubtitle %></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Título Seção Sobre</label>
+          <input type="text" name="aboutTitle" class="form-control" value="<%= settings.aboutTitle %>" required />
+        </div>
+
+        <div class="form-group">
+          <label>Texto Seção Sobre</label>
+          <textarea name="aboutText" class="form-control" style="min-height: 100px;" required><%= settings.aboutText %></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Meta Description Global (SEO)</label>
+          <textarea name="metaDescription" class="form-control" style="min-height: 70px;"><%= settings.metaDescription %></textarea>
+        </div>
+
+        <div class="grid-3" style="gap: 16px;">
+          <div class="form-group">
+            <label>Instagram URL</label>
+            <input type="text" name="instagramUrl" class="form-control" value="<%= settings.instagramUrl %>" />
+          </div>
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="text" name="linkedinUrl" class="form-control" value="<%= settings.linkedinUrl %>" />
+          </div>
+          <div class="form-group">
+            <label>GitHub URL</label>
+            <input type="text" name="githubUrl" class="form-control" value="<%= settings.githubUrl %>" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar Todas as Configurações</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('tab-' + name);
+  if (panel) panel.style.display = 'block';
+  if (btn) btn.classList.add('active');
+}
+
+function editPostFromData(el) {
+  const post = JSON.parse(el.dataset.post);
+  resetPostForm();
+  document.getElementById('post_id').value = post._id || '';
+  document.getElementById('post_title').value = post.title || '';
+  document.getElementById('post_category').value = post.category || 'Desenvolvimento Web';
+  document.getElementById('post_excerpt').value = post.excerpt || '';
+  document.getElementById('post_content').value = post.content || '';
+  document.getElementById('post_tags').value = (post.tags || []).join(', ');
+  document.getElementById('post_metaTitle').value = post.metaTitle || '';
+  document.getElementById('post_metaDescription').value = post.metaDescription || '';
+  document.getElementById('post_published').checked = post.published === true;
+  showExistingImages('post', post);
+  document.getElementById('postForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetPostForm() {
+  document.getElementById('postForm').reset();
+  document.getElementById('post_id').value = '';
+  document.getElementById('post_existingImages').replaceChildren();
+  document.getElementById('post_existingImages').hidden = true;
+}
+
+function editServiceFromData(el) {
+  const service = JSON.parse(el.dataset.service);
+  resetServiceForm();
+  document.getElementById('service_id').value = service._id || '';
+  document.getElementById('service_title').value = service.title || '';
+  document.getElementById('service_priceTag').value = service.priceTag || 'Sob Consulta';
+  document.getElementById('service_order').value = service.order || 0;
+  document.getElementById('service_shortDescription').value = service.shortDescription || '';
+  document.getElementById('service_fullDescription').value = service.fullDescription || '';
+  document.getElementById('service_deliverables').value = (service.deliverables || []).join('\n');
+  document.getElementById('service_metaTitle').value = service.metaTitle || '';
+  document.getElementById('service_metaDescription').value = service.metaDescription || '';
+  showExistingImages('service', service);
+  document.getElementById('serviceForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetServiceForm() {
+  document.getElementById('serviceForm').reset();
+  document.getElementById('service_id').value = '';
+  document.getElementById('service_existingImages').replaceChildren();
+  document.getElementById('service_existingImages').hidden = true;
+}
+
+function showExistingImages(prefix, item) {
+  const fieldset = document.getElementById(prefix + '_existingImages');
+  const images = (item.galleryImages || []).map(src => ({ src, cover: false }));
+  if (item.coverImage) images.unshift({ src: item.coverImage, cover: true });
+  if (!images.length) return;
+
+  const legend = document.createElement('legend');
+  legend.textContent = 'Imagens atuais — marque para remover ao salvar';
+  fieldset.appendChild(legend);
+  images.forEach((image, index) => {
+    const label = document.createElement('label');
+    const preview = document.createElement('img');
+    preview.src = image.src;
+    preview.alt = image.cover ? 'Imagem principal' : 'Imagem adicional ' + index;
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.name = image.cover ? 'removeCoverImage' : 'removeGalleryImages';
+    checkbox.value = image.cover ? 'on' : image.src;
+    label.append(preview, checkbox, document.createTextNode(image.cover ? ' Remover principal' : ' Remover foto'));
+    fieldset.appendChild(label);
+  });
+  fieldset.hidden = false;
+}
+</script>
+
+<%- include('../partials/footer') %>
