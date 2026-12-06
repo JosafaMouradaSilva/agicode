@@ -14,14 +14,19 @@ const Lead = require('./models/Lead');
 const catalogoInicial = require('./models/catalogoInicial');
 
 const app = express();
+const isVercel = Boolean(process.env.VERCEL);
 
 const uploadDir = path.join(__dirname, 'public', 'uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
+  destination: (req, file, cb) => {
+    if (isVercel) {
+      const error = new Error('O envio de imagens requer armazenamento persistente configurado na Vercel.');
+      error.status = 503;
+      return cb(error);
+    }
+    fs.mkdir(uploadDir, { recursive: true }, error => cb(error, uploadDir));
+  },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     cb(null, uniqueSuffix + path.extname(file.originalname));
@@ -71,12 +76,45 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+if (isVercel) {
+  for (const name of ['MONGO_URI', 'SESSION_SECRET', 'ADMIN_USER', 'ADMIN_PASS']) {
+    if (!process.env[name]) {
+      throw new Error(`Variável de ambiente obrigatória na Vercel: ${name}`);
+    }
+  }
+}
+
 app.use(session({
   secret: process.env.SESSION_SECRET || 'agicode_secret',
   resave: false,
   saveUninitialized: false,
   cookie: { maxAge: 1000 * 60 * 60 * 12 }
 }));
+
+let databaseReady;
+function initializeDatabase() {
+  if (!databaseReady) {
+    databaseReady = mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/agicode_web')
+      .then(async () => {
+        await seedInitialData();
+        console.log('MongoDB conectado e dados iniciais verificados.');
+      })
+      .catch(error => {
+        databaseReady = undefined;
+        throw error;
+      });
+  }
+  return databaseReady;
+}
+
+if (isVercel) {
+  app.use((req, res, next) => {
+    initializeDatabase().then(() => next()).catch(error => {
+      console.error('Erro ao iniciar o banco de dados:', error);
+      res.status(503).send('Não foi possível conectar ao banco de dados.');
+    });
+  });
+}
 
 app.use(async (req, res, next) => {
   try {
@@ -506,14 +544,24 @@ app.post('/admin/leads/delete/:id', requireAdmin, async (req, res) => {
   res.redirect('/admin?tab=leads&msg=Lead removido.');
 });
 
-const PORT = process.env.PORT || 3000;
-mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/agicode_web')
-  .then(async () => {
-    console.log('✅ MongoDB conectado com sucesso!');
-    await seedInitialData();
-    app.listen(PORT, () => {
-      console.log(`🚀 Servidor AGICODE rodando em http://localhost:${PORT}`);
-      console.log(`🔐 Painel Admin em http://localhost:${PORT}/admin`);
+app.use((err, req, res, next) => {
+  console.error('Erro na aplicação:', err);
+  res.status(err.status || 500).send(err.status === 503 ? err.message : 'Erro interno do servidor.');
+});
+
+module.exports = app;
+
+if (require.main === module && !isVercel) {
+  const PORT = process.env.PORT || 3000;
+  initializeDatabase()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`🚀 Servidor AGICODE rodando em http://localhost:${PORT}`);
+        console.log(`🔐 Painel Admin em http://localhost:${PORT}/admin`);
+      });
+    })
+    .catch(err => {
+      console.error('❌ Erro ao conectar no MongoDB:', err);
+      process.exitCode = 1;
     });
-  })
-  .catch(err => console.error('❌ Erro ao conectar no MongoDB:', err));
+}

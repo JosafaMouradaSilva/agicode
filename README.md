@@ -25,3 +25,9 @@
 - Ao criar ou editar um artigo ou serviço, envie uma imagem principal e, se desejar, selecione várias imagens adicionais. Na edição, marque as imagens existentes que deseja remover e salve; uma nova imagem principal substitui a anterior. Remover imagens do conteúdo não apaga os arquivos de `public/uploads`.
 - Defina `SITE_URL` no `.env` com o endereço público completo (por exemplo, `https://www.seudominio.com.br`) para gerar URLs canônicas e o sitemap corretos.
 - Após publicar, envie o sitemap ao Google Search Console e acompanhe a indexação. SEO não garante posições ou quantidade de contatos.
+
+## Publicação na Vercel
+- Configure `MONGO_URI`, `SESSION_SECRET`, `ADMIN_USER` e `ADMIN_PASS` no ambiente Production da Vercel. Use uma senha e um segredo de sessão fortes e mantenha seus valores privados. Configure também `SITE_URL` com o endereço público.
+- Após alterar as variáveis, faça um novo deploy. O MongoDB precisa aceitar conexões da Vercel.
+- O envio de imagens pelo painel requer armazenamento persistente externo e está indisponível na Vercel até ser configurado. Arquivos locais em `public/uploads` não são publicados pelo Git.
+- As sessões ainda usam memória local e podem expirar ou não ser reconhecidas entre instâncias da Vercel. Um armazenamento compartilhado de sessões é necessário para uso confiável do painel.
