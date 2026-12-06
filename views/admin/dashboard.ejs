@@ -43,7 +43,7 @@
     </div>
 
     <!-- ABA 1: LEADS -->
-    <div id="tab-leads" class="tab-panel" style="display: <%= tab === 'leads' ? 'block' : 'none' %>;">
+    <div id="tab-leads" class="tab-panel <%= tab === 'leads' ? 'active' : '' %>">
       <div class="table-wrap">
         <table>
           <thead>
@@ -100,7 +100,7 @@
     </div>
 
     <!-- ABA 2: BLOG -->
-    <div id="tab-blog" class="tab-panel" style="display: <%= tab === 'blog' ? 'block' : 'none' %>;">
+    <div id="tab-blog" class="tab-panel <%= tab === 'blog' ? 'active' : '' %>">
       <div class="grid-2" style="align-items: start;">
         <form method="POST" action="/admin/posts" enctype="multipart/form-data" class="card" id="postForm">
           <h3 style="margin-bottom: 16px;">Novo / Editar Artigo do Blog</h3>
@@ -184,7 +184,7 @@
     </div>
 
     <!-- ABA 3: SERVIÇOS -->
-    <div id="tab-services" class="tab-panel" style="display: <%= tab === 'services' ? 'block' : 'none' %>;">
+    <div id="tab-services" class="tab-panel <%= tab === 'services' ? 'active' : '' %>">
       <div class="grid-2" style="align-items: start;">
         <form method="POST" action="/admin/services" enctype="multipart/form-data" class="card" id="serviceForm">
           <h3 style="margin-bottom: 16px;">Novo / Editar Serviço</h3>
@@ -269,7 +269,7 @@
     </div>
 
     <!-- ABA 4: CONFIGURAÇÕES GERAIS -->
-    <div id="tab-settings" class="tab-panel" style="display: <%= tab === 'settings' ? 'block' : 'none' %>;">
+    <div id="tab-settings" class="tab-panel <%= tab === 'settings' ? 'active' : '' %>">
       <form method="POST" action="/admin/settings" enctype="multipart/form-data" class="card">
         <h3 style="margin-bottom: 18px;">Identidade Visual, Contato e Textos Principais</h3>
 
@@ -352,10 +352,10 @@
 
 <script>
 function showTab(name, btn) {
-  document.querySelectorAll('.tab-panel').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   const panel = document.getElementById('tab-' + name);
-  if (panel) panel.style.display = 'block';
+  if (panel) panel.classList.add('active');
   if (btn) btn.classList.add('active');
 }
 

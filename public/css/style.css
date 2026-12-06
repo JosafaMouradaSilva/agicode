@@ -705,6 +705,14 @@ textarea.form-control {
   margin-bottom: 28px;
 }
 
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
 .tab-btn {
   padding: 10px 18px;
   border-radius: 10px;
